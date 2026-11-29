@@ -184,8 +184,9 @@ row — so `MERGE_ZH` only lists what the rules miss (a hand entry for a ¶ repl
 automatic one; `MERGE_EN` has no automatic rule). Rows are derived only by `en_rows()` /
 `zh_rows()`, which the applier and the row-level request generators call too, so a row number
 means the same row everywhere.
-- Suggest sparingly: 0–5 lines per 1,000 words, each with a one-line reason; no wholesale
-  re-polish.
+- No quota: the reviewing agent decides how many lines are worth changing. Suggest only where
+  the current rendering is genuinely improvable, each with a one-line reason; never pad the
+  list to look thorough; no wholesale re-polish.
 
 ### 4. Glossary annotations (default on; skip if the user declines)
 
