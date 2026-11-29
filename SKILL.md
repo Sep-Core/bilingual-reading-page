@@ -43,7 +43,7 @@ by double-clicking `index.html` (no server, no dependencies).
   review comes **before** glossary anchoring (see "Pass order" at the end of §2).
 - **Ask before writing glossary cards.** Unless the user has already said, ask once (in the
   same question as the external mode when convenient) how detailed the cards should be and
-  which kinds of words to cover — density (sparse / default 3–5 per 1,000 words / dense),
+  which kinds of words to cover — density (sparse / default 5–8 per 1,000 words / dense),
   explanation length (one line / default 2–3 sentences / in-depth), and the categories to
   include or leave out (slang, coinages, jargon, brands, allusions, wordplay …). Don't pick
   silently; the defaults in §4 apply only once the user has answered.
@@ -200,7 +200,7 @@ over — slang, author coinages, math/science jargon, brands, historical & liter
 wordplay. Write explanations **in Chinese** (two or three sentences: what it literally is,
 where it comes from, why the author chose it). Give each term one id; wrap its occurrences in
 *both* languages with the same id so hovering either side shows the same card. Expect roughly
-3–5 annotations per 1,000 words of source. Category tags are free-form; the template colors a
+5–8 annotations per 1,000 words of source. Category tags are free-form; the template colors a
 known set and falls back gracefully.
 
 **Handing card authoring to another agent (recommended for long texts).** After `pairs.json`

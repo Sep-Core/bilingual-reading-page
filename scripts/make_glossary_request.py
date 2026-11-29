@@ -25,7 +25,7 @@ INSTRUCTIONS = """# 术语注释卡任务（双语交互阅读页）
 id/tag/headword/desc 组装成注释卡。
 
 ## 选词要求
-1. 密度：每 1000 词正文约 3–5 条（本篇约 {WORDS} 词，建议 {LO}-{HI} 条），宁缺毋滥。
+1. 密度：每 1000 词正文约 5–8 条（本篇约 {WORDS} 词，建议 {LO}-{HI} 条），宁缺毋滥。
 2. 选什么：俚语口语、作者自造词、术语/行话、品牌与器物、历史文学典故、双关、值得说明的
    翻译选词；语义自明的普通词不选。
 3. 每条术语必须给出英/中两侧的 find（从对应侧原文**逐字复制**的子串，含大小写与标点）；
@@ -85,7 +85,7 @@ def main():
         scope_note = (f'\n> 本任务书只覆盖全篇 #{lo}–#{hi} 段（连载续作部分；此前的段落已注释完毕，'
                       f'无需重复）。段号保持全篇编号，JSON 的 pi 字段直接使用这些编号。\n')
     words = sum(len(re.findall(r"[A-Za-z']+", p['en'])) for p in scope)
-    lo_n, hi_n = max(3, round(words / 1000 * 3)), max(5, round(words / 1000 * 5))
+    lo_n, hi_n = max(5, round(words / 1000 * 5)), max(8, round(words / 1000 * 8))
     head = INSTRUCTIONS.format(WORDS=words, LO=lo_n, HI=hi_n)
     lines = [head, scope_note, '', '---', '',
              '# 原文（# = 段落号，即 JSON occurrences 里可选 pi 字段的值，1 基）', '']
