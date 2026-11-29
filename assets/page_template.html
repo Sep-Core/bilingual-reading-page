@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<!-- ✎ 编辑：<title>（页签标题） -->
+<title>双语对照 · 交互阅读</title>
+<style>
+  :root{
+    --fs: 17px;
+    --paper:#f7f3ea; --card:#fffdf8; --ink:#2a241b; --mut:#8a7d68;
+    --line:#e7ddc9; --src:#20304a; --dst:#41362a;
+    --term:#a4591d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+    font-size: var(--fs); line-height: 1.75;
+  }
+  /* ---------- 页眉 ---------- */
+  header.hero{
+    color:#f3efe4; padding: 46px 20px 30px;
+    background:
+      repeating-linear-gradient(112deg, rgba(255,255,255,.035) 0 2px, transparent 2px 90px),
+      repeating-linear-gradient(112deg, transparent 0 46px, rgba(255,255,255,.05) 46px 47px, transparent 47px 130px),
+      linear-gradient(150deg, #17222f 0%, #23394d 45%, #3d5666 78%, #5c6f6b 100%);
+    border-bottom: 3px solid #b8894a;
+  }
+  .hero-inner{max-width:1160px; margin:0 auto}
+  .kicker{
+    font-size:12px; letter-spacing:.32em; text-transform:uppercase;
+    color:#cbb98f; margin:0 0 10px;
+  }
+  h1{font-size: clamp(28px, 4.6vw, 44px); margin:0 0 6px; letter-spacing:.06em; font-weight:600}
+  .sub{margin:0 0 18px; color:#c9d4d8; font-size:15px; letter-spacing:.08em}
+  .sub i{font-style:italic}
+  .hint{
+    margin:0 0 20px; font-size:14.5px; color:#e8e2d2;
+    background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14);
+    display:inline-block; padding:8px 14px; border-radius: 999px;
+  }
+  .hint .term{color:#ffd489}
+  .toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:14px}
+  .seg{display:inline-flex; border:1px solid rgba(255,255,255,.35); border-radius:999px; overflow:hidden}
+  .seg button{
+    appearance:none; border:0; background:transparent; color:#dfe6e8; cursor:pointer;
+    font: inherit; font-size:14px; padding:7px 18px; transition:.15s;
+  }
+  .seg button.on{background:#f3efe4; color:#23394d; font-weight:700}
+  .fbtns{display:inline-flex; gap:6px}
+  .fbtns button, .btn-ghost{
+    appearance:none; cursor:pointer; font: inherit; font-size:14px;
+    background:transparent; color:#dfe6e8; border:1px solid rgba(255,255,255,.35);
+    border-radius:999px; padding:6px 14px; transition:.15s;
+  }
+  .fbtns button:hover, .btn-ghost:hover, .seg button:hover{background:rgba(255,255,255,.14)}
+  .stats{margin-left:auto; font-size:13px; color:#b9c6cc; letter-spacing:.05em}
+  /* ---------- 正文 ---------- */
+  main{max-width:1160px; margin:0 auto; padding: 10px 20px 40px}
+  .colhead{
+    display:grid; grid-template-columns:1fr 1fr; gap:0 26px;
+    font-size:13px; letter-spacing:.22em; color:var(--mut);
+    padding: 18px 4px 8px; border-bottom:2px solid var(--line);
+    text-transform:uppercase;
+  }
+  /* 译文开关：隐藏译文，只读原文 */
+  body[data-tz="off"] .pair{grid-template-columns:1fr}
+  body[data-tz="off"] .cell.zh{display:none}
+  body[data-tz="off"] .colhead{display:none}
+  body[data-tz="off"] main{max-width:860px}
+  section.para{padding: 26px 0 6px}
+  .pm{
+    display:inline-block; font-size:12px; color:var(--mut); letter-spacing:.12em;
+    border:1px solid var(--line); background:var(--card);
+    padding:1px 10px; border-radius:999px; margin-bottom:12px;
+  }
+  .pg{
+    display:inline-block; font-size:12px; color:#8a6d3b; letter-spacing:.08em;
+    border:1px solid #e2d3b6; background:#f6efe0;
+    padding:1px 10px; border-radius:999px; margin:0 0 12px 8px;
+    font-family: system-ui, sans-serif;
+  }
+  /* 双栏对照模式：每行＝一组句对 */
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:4px 26px; padding:7px 0; border-bottom:1px dashed #eee4d0}
+  .pair:last-child{border-bottom:0}
+  .cell.en{color:var(--src)}
+  .cell.zh{color:var(--dst)}
+  /* 术语 */
+  .term{
+    border-bottom:1.5px dotted var(--term); cursor:help; padding:0 1px;
+    transition: background .12s; border-radius:4px; color:inherit;
+  }
+  .term:hover, .term:focus{background:#f6e3c8; outline:none}
+  .year{text-align:right; color:var(--mut); letter-spacing:.3em; margin:30px 0 0}
+  /* ---------- 注释卡 ---------- */
+  #tip{
+    position:fixed; z-index:99; max-width:380px; min-width:220px;
+    background:#fffefa; color:#33291c; border:1px solid #e2d3b6; border-radius:12px;
+    box-shadow: 0 10px 30px rgba(50,35,10,.22), 0 2px 6px rgba(50,35,10,.12);
+    padding: 12px 15px 13px; font-size:14px; line-height:1.65;
+    opacity:0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+    pointer-events:none;
+  }
+  #tip.show{opacity:1; transform:none}
+  .tip-tag{
+    display:inline-block; font-size:11px; letter-spacing:.18em; color:#fff;
+    padding:2px 9px 3px; border-radius:999px; margin-bottom:7px; font-family: system-ui, sans-serif;
+  }
+  .tip-word{font-weight:700; font-size:15px; margin-bottom:3px; color:#1f3a5f}
+  .tip-desc{margin:0}
+  /* ---------- 页脚 ---------- */
+  footer{border-top:2px solid var(--line); background:#f1ebdd; color:#5a4f3e; font-size:14px}
+  footer .fin{max-width:1160px; margin:0 auto; padding: 26px 20px 40px}
+  footer h2{font-size:15px; letter-spacing:.2em; margin:0 0 10px; color:#7a6a4d}
+  footer .transnote{margin:0 0 16px; line-height:1.9}
+  footer details summary{cursor:pointer; color:#7a6a4d}
+  .credit{font-size:12.5px; color:#93876f; margin-top:14px}
+  /* ---------- 悬浮控制组：滚动后浮现，收缩态一枚小钮贴边 ---------- */
+  #fab{
+    position:fixed; right:16px; bottom:16px; z-index:60;
+    display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+    opacity:0; transform:translateY(8px); pointer-events:none;
+    transition: opacity .25s, transform .25s;
+  }
+  body.scrolled #fab{opacity:1; transform:none; pointer-events:auto}
+  #fab .fab-main{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid #e2d3b6; background:#f6efe0; color:#8a6d3b;
+    font:600 15px/1 system-ui, sans-serif; cursor:pointer;
+    box-shadow:0 4px 14px rgba(50,35,10,.18);
+  }
+  #fab.open .fab-main{background:#23394d; color:#f3efe4; border-color:#23394d}
+  #fab .fab-group{display:none; flex-direction:column; gap:8px}
+  #fab.open .fab-group{display:flex}
+  #fab .fab-btn{
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    font:600 14px/1 system-ui, sans-serif; cursor:pointer;
+    box-shadow:0 3px 10px rgba(50,35,10,.14);
+  }
+  #fab .fab-btn:hover{background:#f6e3c8}
+  /* ---------- 窄屏 ---------- */
+  @media (max-width: 880px){
+    .pair{grid-template-columns:1fr}
+    .colhead{display:none}
+    .stats{margin-left:0; width:100%}
+  }
+  @media print{
+    header.hero .toolbar, .colhead, #tip, #fab{display:none}
+  }
+</style>
+</head>
+<body data-mode="side">
+
+<header class="hero">
+  <div class="hero-inner">
+    <!-- ✎ 编辑：以下四行页眉文案 -->
+    <p class="kicker">AUTHOR · YEAR</p>
+    <h1>标题</h1>
+    <p class="sub"><i>Original Title</i>　·　双语对照 · 交互阅读版</p>
+    <p class="hint">悬浮<span class="term" data-t="demo" tabindex="0">虚线下划线的词句</span> → 查看注释　·　工具栏可切换双栏对照 / 隐藏翻译栏、调整字号；下翻后右下角有常驻控制组</p>
+    <div class="toolbar">
+      <div class="seg" id="modeSeg" role="group" aria-label="布局">
+        <button data-mode="side">双栏对照</button>
+        <button data-mode="zhoff">隐藏翻译栏</button>
+      </div>
+      <div class="fbtns" aria-label="字号">
+        <button id="fontMinus" title="缩小字号">A−</button>
+        <button id="fontPlus" title="放大字号">A＋</button>
+      </div>
+      <span class="stats" id="stats"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="colhead" aria-hidden="true"><span>Source · 原文</span><span>译文 · Translation</span></div>
+  <div class="app" id="app"></div>
+  <!-- ✎ 编辑：落款年份（可留空） -->
+  <div class="year"> </div>
+</main>
+
+<!-- ✎ 编辑：页脚（译注 / 关于本文 / 来源说明），不需要的块整段删除 -->
+<footer>
+  <div class="fin">
+    <h2>译注</h2>
+    <p class="transnote">（译注内容：扫描讹误、专名处理、翻译原则等。）</p>
+    <details>
+      <summary>关于本文与本页</summary>
+      <p style="margin:10px 0 0">（作者与作品简介、出处。）</p>
+      <p class="credit">本页为静态交互阅读版：句级双语对齐与注释词条由构建脚本自动生成；注释为阅读辅助性质，并非权威学术注。布局与字号设置自动保存在本机浏览器中。</p>
+    </details>
+  </div>
+</footer>
+
+<!-- 悬浮控制组：滚动后浮现；收缩态一枚小钮贴边，点击展开 -->
+<div id="fab" aria-label="快捷控制">
+  <div class="fab-group">
+    <button class="fab-btn fab-zh" title="显示 / 隐藏翻译栏">译</button>
+    <button class="fab-btn fab-minus" title="缩小字号">A−</button>
+    <button class="fab-btn fab-plus" title="放大字号">A＋</button>
+    <button class="fab-btn fab-top" title="回到页首">↑</button>
+  </div>
+  <button class="fab-main" title="展开 / 收起控制组" aria-expanded="false">☰</button>
+</div>
+
+<div id="tip" role="tooltip" hidden>
+  <span class="tip-tag" id="tipTag"></span>
+  <div class="tip-word" id="tipWord"></div>
+  <p class="tip-desc" id="tipDesc"></p>
+</div>
+
+<noscript><p style="text-align:center;padding:30px">本页需要启用 JavaScript 才能进行交互阅读。</p></noscript>
+
+<script src="content.js"></script>
+<script>
+(function(){
+  'use strict';
+  var app = document.getElementById('app');
+  var tip = document.getElementById('tip');
+  var tipTag = document.getElementById('tipTag'), tipWord = document.getElementById('tipWord'), tipDesc = document.getElementById('tipDesc');
+  var statsEl = document.getElementById('stats');
+
+  var TAG_COLOR = {
+    '俚语·口语':'#c2703d', '自造词':'#b5533c', '数学':'#33628c', '气象·地理':'#3a7d74',
+    '历史':'#8a6d3b', '文学·宗教':'#7b5aa6', '品牌·器物':'#5d8a46', '网球·棒球':'#4e7d3a',
+    '术语':'#4b5f8a', '双关':'#a84a6e', '罕见词':'#8a5a44', '农学':'#6b7d3a',
+    '心理学':'#6a5a9e', '哲学':'#5d6b7a', '拉丁语':'#8a5a44'
+  };
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function fmt(s){
+    return esc(s).replace(/\[\[([^|\]]+)\|([A-Za-z0-9_]+)\]\]/g,
+      '<span class="term" data-t="$2" tabindex="0">$1</span>');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render(){
+    var html = '';
+    PARAS.forEach(function(para, pi){
+      html += '<section class="para"><span class="pm">¶ ' + (pi+1) + '</span>';
+      if (typeof PAGES !== 'undefined' && PAGES[pi+1])
+        html += '<span class="pg">原书 p.' + PAGES[pi+1] + '</span>';
+      html += '<div class="pairs">';
+      para.en.forEach(function(s, i){
+        html += '<div class="pair">'
+              +   '<div class="cell en">' + fmt(s) + '</div>'
+              +   '<div class="cell zh">' + fmt(para.zh[i]) + '</div>'
+              +   '</div>';
+      });
+      html += '</div></section>';
+    });
+    app.innerHTML = html;
+  }
+
+  var totalPairs = 0;
+  PARAS.forEach(function(p){ totalPairs += Math.max(p.en.length, p.zh.length); });
+  statsEl.textContent = PARAS.length + ' 组段落 · ' + totalPairs + ' 个句对 · ' + Object.keys(TERMS).length + ' 条注释';
+
+  /* ---------- 术语注释卡 ---------- */
+  var hideTimer = null;
+  function showTip(el){
+    var t = TERMS[el.dataset.t]; if(!t) return;
+    clearTimeout(hideTimer);
+    tipTag.textContent = t[0];
+    tipTag.style.background = TAG_COLOR[t[0]] || '#7a7264';
+    tipWord.textContent = t[1];
+    tipDesc.textContent = t[2];
+    tip.hidden = false; tip.classList.remove('show');
+    var r = el.getBoundingClientRect();
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.min(Math.max(10, r.left + r.width/2 - tw/2), window.innerWidth - tw - 10);
+    var above = r.top - th - 14 > 8;
+    var y = above ? r.top - th - 10 : Math.min(r.bottom + 10, window.innerHeight - th - 10);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    // 上方读 offsetWidth 时已强制回流，“未显示”态已经落定，这里直接加 show 即可触发过渡。
+    // 不用 rAF：部分 webview 在不绘制帧时 rAF 不执行，卡片会一直停在透明。
+    tip.classList.add('show');
+  }
+  function hideTip(){ tip.classList.remove('show'); tip.hidden = true; }
+  function scheduleHide(){ clearTimeout(hideTimer); hideTimer = setTimeout(hideTip, 120); }
+
+  document.addEventListener('pointerover', function(e){
+    var t = e.target.closest('.term'); if(t) showTip(t);
+  });
+  document.addEventListener('pointerout', function(e){
+    var t = e.target.closest('.term'); if(!t) return;
+    var to = e.relatedTarget;
+    if(to && (to.closest('#tip') || to.closest('.term') === t)) return;
+    scheduleHide();
+  });
+  document.addEventListener('focusin', function(e){
+    var t = e.target.closest('.term'); if(t) showTip(t);
+  });
+  document.addEventListener('focusout', function(e){
+    if(e.target.closest('.term')) scheduleHide();
+  });
+  window.addEventListener('scroll', hideTip, true);
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.term')) hideTip();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') hideTip();
+  });
+
+  /* ---------- 工具栏（布局：双栏对照 / 隐藏翻译栏；后者由 data-tz 纯 CSS 驱动） ---------- */
+  var modeSeg = document.getElementById('modeSeg');
+  function setMode(mode){
+    if(mode !== 'side' && mode !== 'zhoff') mode = 'side';
+    // 切换时版心宽度/行高骤变会带着视口跳位：锚定视口内首个句行，切换后瞬时归位。
+    // 必须瞬时（临时关掉页面的平滑滚动）——内容本身没变，瞬移看不出来；平滑滚回反而成了一段可见的动画
+    var root = document.documentElement, prevBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    var anchor = null, anchorTop = null;
+    var pairs = document.querySelectorAll('.pair');
+    for(var i=0;i<pairs.length;i++){
+      var top = pairs[i].getBoundingClientRect().top;
+      if(top > 60){ anchor = pairs[i]; anchorTop = top; break; }
+    }
+    document.body.dataset.mode = 'side';
+    document.body.dataset.tz = (mode === 'zhoff') ? 'off' : 'on';
+    for(var j=0;j<modeSeg.children.length;j++){
+      modeSeg.children[j].classList.toggle('on', modeSeg.children[j].dataset.mode === mode);
+    }
+    if(anchor && anchorTop !== null){
+      window.scrollTo(0, window.scrollY + anchor.getBoundingClientRect().top - anchorTop);
+    }
+    root.style.scrollBehavior = prevBehavior;
+    try{ localStorage.setItem('brp_mode', mode); }catch(_){}
+  }
+  modeSeg.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(b) setMode(b.dataset.mode);
+  });
+  function setFs(fs){
+    fs = Math.min(21, Math.max(15, fs));
+    document.documentElement.style.setProperty('--fs', fs + 'px');
+    try{ localStorage.setItem('brp_fs', fs); }catch(_){}
+  }
+  function fsBy(d){
+    setFs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) + d);
+  }
+  document.getElementById('fontMinus').addEventListener('click', function(){ fsBy(-1); });
+  document.getElementById('fontPlus').addEventListener('click', function(){ fsBy(1); });
+
+  /* ---------- 悬浮控制组：滚动淡入，收缩态贴边一枚小钮 ---------- */
+  var fab = document.getElementById('fab');
+  fab.querySelector('.fab-main').addEventListener('click', function(){
+    fab.classList.toggle('open');
+  });
+  fab.querySelector('.fab-zh').addEventListener('click', function(){
+    setMode(document.body.dataset.tz === 'off' ? 'side' : 'zhoff');
+    fab.classList.remove('open');
+  });
+  fab.querySelector('.fab-minus').addEventListener('click', function(){ fsBy(-1); });
+  fab.querySelector('.fab-plus').addEventListener('click', function(){ fsBy(1); });
+  fab.querySelector('.fab-top').addEventListener('click', function(){
+    fab.classList.remove('open');
+    var y0 = window.scrollY, t0 = performance.now(), dur = 500;
+    var iv = setInterval(function(){              // setTimeout 步进：部分 webview rAF 不执行
+      var k = Math.min(1, (performance.now() - t0) / dur);
+      k = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, Math.round(y0 * (1 - k)));
+      if (k >= 1) {
+        clearInterval(iv);
+        document.body.classList.toggle('scrolled', window.scrollY > 420);   // 兜底：webview 程序化滚动不发 scroll 事件
+      }
+    }, 20);
+  });
+  var fabTick = false;
+  window.addEventListener('scroll', function(){
+    if(fabTick) return;
+    fabTick = true;
+    setTimeout(function(){
+      document.body.classList.toggle('scrolled', window.scrollY > 420);
+      fabTick = false;
+    }, 100);
+  }, {passive: true});
+
+  /* ---------- 初始化（读取本机保存的偏好；兼容旧版 flow/brp_tz 键） ---------- */
+  var savedMode = 'side', savedFs = 17;
+  try{
+    savedMode = localStorage.getItem('brp_mode') || 'side';
+    savedFs = parseFloat(localStorage.getItem('brp_fs')) || 17;
+    if(savedMode !== 'zhoff' && (localStorage.getItem('brp_tz') === 'off')) savedMode = 'zhoff';
+  }catch(_){}
+  setFs(savedFs);
+  setMode(savedMode);
+  render();
+})();
+</script>
+</body>
+</html>
