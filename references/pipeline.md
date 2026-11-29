@@ -249,11 +249,11 @@ preference — prefer structure over rules:
    if the build passes and no accepted anchor moves — the two actual failure modes of
    stacking, checked where they happen. Side benefit: one bad term no longer blocks the batch.
 
-## 6. Browser verification quirks (in-app browser)
+## 6. Browser verification quirks (embedded / automation browser)
 
 - `file:` URLs are not navigable — serve with `python -m http.server <port>`. The server dies
   with its session — on long projects `curl` the port first and restart it if needed.
-- Smooth scrolling stalls Playwright locator clicks: set
+- Smooth scrolling stalls locator-based clicks (e.g. Playwright): set
   `document.documentElement.style.scrollBehavior='auto'` first (test-only; harmless to users).
   But never test a feature with the thing it depends on switched off: the toggle's position
   restore looked fine in a test that had disabled smooth scrolling, and glided visibly for the
@@ -272,11 +272,11 @@ preference — prefer structure over rules:
 - The browser caches `content.js` across rebuilds: fetch it with
   `fetch('content.js', {cache: 'reload'})` before judging a page stale, or the check verifies
   the previous build.
-- `cua.move` takes **device pixels**; `getBoundingClientRect()` gives **CSS pixels**. Convert
-  with `k = tab.viewportSize().width / innerWidth` — under display scaling `devicePixelRatio`
-  was 0.909 and the pointer landed one line below the term (an earlier hover had "passed" only
-  by luck). When a coordinate-driven check misbehaves, log the `pointermove` client
-  coordinates before anything else.
-- `cua.move` to a *different* position before hovering a target — no pointer movement, no
-  `pointerover`.
+- The pointer-move API takes **device pixels**; `getBoundingClientRect()` gives **CSS pixels**.
+  Convert with `k = (tool-reported viewport width in device px) / innerWidth` — under display
+  scaling `devicePixelRatio` was 0.909 and the pointer landed one line below the term (an
+  earlier hover had "passed" only by luck). When a coordinate-driven check misbehaves, log the
+  `pointermove` client coordinates before anything else.
+- Move the pointer to a *different* position before hovering a target — no pointer movement,
+  no `pointerover`.
 - After reload the pointer stays where it was; events won't refire at identical coordinates.

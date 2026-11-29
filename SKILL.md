@@ -34,7 +34,7 @@ by double-clicking `index.html` (no server, no dependencies).
   asked. Keep the existing terse, evidence-backed style ("what broke, why, the rule that
   prevents it"); pipeline.md §1–§2 are the model.
 - **Ask before choosing the external passes.** Unless the user has already said which way to
-  go, ask once (e.g. one AskUserQuestion) which external mode to use: (a) split passes —
+  go, ask once (one question, listing the modes) which external mode to use: (a) split passes —
   translation suggestions via `translation_request.md`, then glossary cards via
   `glossary_request.md`/`glossary_reply.json` (see §3–§4); (b) one-shot combined via
   `combined_request.md` (single JSON, applier chains everything, see §4); or (c) none
@@ -288,8 +288,8 @@ with a footer still saying “至第 32 页”.
 
 ### 6. Verify in a browser before delivering
 
-Serve the folder (`python -m http.server <port>`) — the in-app browser cannot open `file:` —
-then use the browser-use skill and check, in order:
+Serve the folder (`python -m http.server <port>`) — embedded/automation browsers usually cannot
+open `file:` — then drive a browser with whatever browser tool is available and check, in order:
 1. Rendered counts match the build report; **no literal `[[` remains anywhere**
    (`document.querySelectorAll('.s').some(t => t.textContent.includes('[['))`-style sweep,
    plus zero console-breaking errors).
@@ -313,7 +313,7 @@ Test quirks:
   off: step 5 must run with smooth scrolling on, or it passes for the wrong reason.
 - The browser caches `content.js` across rebuilds: before judging a page stale or fresh, fetch it
   with `fetch('content.js', {cache: 'reload'})`, or the check verifies the previous build.
-- `cua.move` takes device pixels while page rects are CSS pixels — convert before hovering
+- Pointer-move APIs take device pixels while page rects are CSS pixels — convert before hovering
   (pipeline.md §6); a hover that "passed" may only have landed near the term.
 
 ### 7. Deliver
