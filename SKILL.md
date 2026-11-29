@@ -41,6 +41,12 @@ by double-clicking `index.html` (no server, no dependencies).
   (cards and translation written inline here). Don't pick silently. Long texts or serialized
   projects lean external; short pieces are fine either way. When both passes run, translation
   review comes **before** glossary anchoring (see "Pass order" at the end of §2).
+- **Ask before writing glossary cards.** Unless the user has already said, ask once (in the
+  same question as the external mode when convenient) how detailed the cards should be and
+  which kinds of words to cover — density (sparse / default 3–5 per 1,000 words / dense),
+  explanation length (one line / default 2–3 sentences / in-depth), and the categories to
+  include or leave out (slang, coinages, jargon, brands, allusions, wordplay …). Don't pick
+  silently; the defaults in §4 apply only once the user has answered.
 - **Verify by effect, not by count.** "It ran" and "the numbers match" have each hidden a real
   defect: anchors reported fine because both sides had N hits (two were on the wrong ¶); a
   position-restore test that passed only because the test had switched smooth scrolling off;
@@ -183,12 +189,19 @@ means the same row everywhere.
 
 ### 4. Glossary annotations (default on; skip if the user declines)
 
-Pick the terms a serious reader would stumble over: slang, author coinages, math/science
-jargon, brands, historical & literary allusions, wordplay. Write explanations **in Chinese**
-(two or three sentences: what it literally is, where it comes from, why the author chose it).
-Give each term one id; wrap its occurrences in *both* languages with the same id so hovering
-either side shows the same card. Expect roughly 3–5 annotations per 1,000 words of source.
-Category tags are free-form; the template colors a known set and falls back gracefully.
+**Confirm the card scope first (mandatory).** Before any card is written — here or by an
+external agent — the user must have said how detailed the cards should be and which kinds of
+words to cover. Ask once if they haven't; only then proceed, applying their answer over the
+defaults below. The request generators emit only the defaults, so when the user's answer
+differs, append it to the request file's spec before dispatching.
+
+Defaults, used only as the answer's fallback: pick the terms a serious reader would stumble
+over — slang, author coinages, math/science jargon, brands, historical & literary allusions,
+wordplay. Write explanations **in Chinese** (two or three sentences: what it literally is,
+where it comes from, why the author chose it). Give each term one id; wrap its occurrences in
+*both* languages with the same id so hovering either side shows the same card. Expect roughly
+3–5 annotations per 1,000 words of source. Category tags are free-form; the template colors a
+known set and falls back gracefully.
 
 **Handing card authoring to another agent (recommended for long texts).** After `pairs.json`
 exists, run `scripts/make_glossary_request.py` — it emits `glossary_request.md`: the numbered
