@@ -15,9 +15,9 @@ from pathlib import Path
 
 import fitz
 
-PDF_PATH = r'C:\Users\enigm\.zcode\cli\pdf-cache\sess_58182f88-2525-4ebe-b4d9-a866d53af6f4\pdf-3ff5168a6d46eafb70f507b0bb9c56ad.pdf'
-PAGE_OFFSET = -4          # PDF 页号 + 偏移 = 原书页码（本册 PDF 7 = 原书 3）
-SKIP_PAGES = 6            # 跳过的 PDF 前置页数（封面/版权/目录）
+PDF_PATH = r'source.pdf'  # 源 PDF 路径
+PAGE_OFFSET = 0           # PDF 页号 + 偏移 = 原书页码（例：PDF 第 7 页是原书第 3 页 → -4）
+SKIP_PAGES = 0            # 跳过的 PDF 前置页数（封面/版权/目录）
 
 def norm(s):
     s = s.replace('-\n', '')              # 连字符断词

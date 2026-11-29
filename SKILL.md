@@ -9,8 +9,6 @@ Build a self-contained interactive bilingual reading webpage from a source docum
 output is one folder — `index.html` + `content.js` + the build script — that works offline
 by double-clicking `index.html` (no server, no dependencies).
 
-Reference implementation (style & pipeline provenance): `C:\Users\enigm\Desktop\DSTA\tornado-alley-interactive\`.
-
 ## What the page gives the reader
 
 - **双栏对照 layout (default)**: each row pairs one source sentence with its translation,
