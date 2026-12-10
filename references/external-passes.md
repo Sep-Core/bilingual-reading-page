@@ -164,4 +164,3 @@ automatically (pruning anchors whose wording the suggestions changed). Trade-off
 split path: one dispatch and a single coherent agent voice, at the cost of glossary anchors
 being chosen by the same pass that rewrites — mitigated by the merge's existence check.
 Choose per batch; both paths end in the same accumulated glossary.json.
-
