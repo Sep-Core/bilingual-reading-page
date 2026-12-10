@@ -13,7 +13,7 @@ build_content.py 会自动完成全部标注接线，无需再手写 w()/ax() �
 范围模式下段号仍是全篇编号（glossary.json 的 pi 直接可用），文件名带范围后缀
 （如 glossary_request_213-260.md），连载续作时只把新段落发给注释 agent。
 """
-import json, re, sys
+import json, sys
 from pathlib import Path
 
 INSTRUCTIONS = """# 术语注释卡任务（双语交互阅读页）
@@ -25,18 +25,18 @@ INSTRUCTIONS = """# 术语注释卡任务（双语交互阅读页）
 id/tag/headword/desc 组装成注释卡。
 
 ## 选词要求
-1. 密度：每 1000 词正文约 5–8 条（本篇约 {WORDS} 词，建议 {LO}-{HI} 条），宁缺毋滥。
+1. 按实际阅读需要选词，不设条数、密度或重复标注指标，宁缺毋滥；没有值得注释的词时可返回空 terms。
 2. 选什么：俚语口语、作者自造词、术语/行话、品牌与器物、历史文学典故、双关、值得说明的
    翻译选词；语义自明的普通词不选。
 3. 每条术语必须给出英/中两侧的 find（从对应侧原文**逐字复制**的子串，含大小写与标点）；
-   每侧配额 n 为包裹次数（跨段落计），只在本文件列出的段落范围内按段序计数，一般 1–2 即可，
-   最多 4。
+   每侧 n 为实际需要包裹的次数（跨段落计），只在本文件列出的段落范围内按段序计数；
+   重复出现处仅在有助于阅读时标注，不设次数上限或目标。
 4. 同一 find 在多个段落出现、只想包其中一处时，用可选的 "pi" 字段钉住段落号
    （即下方各段的 # 编号，1 基）。
 5. 译文已知扫描讹误可在 desc 里提及，表述为“见译注”。
 
 ## 写卡要求（desc）
-- 中文 2–3 句：它字面是什么 → 典故或来源 → 作者为何用在这里/达到什么效果。
+- 按已确认的解释语言和深度撰写，长度由实际理解需要决定：可解释字面含义、来源或语境效果，不为凑长度添加无关内容。
 - 目标是替在这个词上磕绊的认真读者扫障；不要复述情节，不要写百科长文。
 
 ## 标签（tag）
@@ -51,7 +51,7 @@ id/tag/headword/desc 组装成注释卡。
       "id": "barbedienne",
       "tag": "品牌·器物",
       "headword": "Barbedienne（巴伯迪耶纳）",
-      "desc": "费迪南·巴伯迪耶纳（1810–1892），巴黎著名青铜铸造商……（2–3 句中文）",
+      "desc": "费迪南·巴伯迪耶纳（1810–1892），巴黎著名青铜铸造商……（按阅读需要解释）",
       "occurrences": [
         {{"side": "en", "find": "Barbedienne", "n": 1}},
         {{"side": "zh", "find": "巴伯迪耶纳", "n": 1}}
@@ -84,9 +84,7 @@ def main():
         scope, outname = pairs[lo - 1:hi], f'glossary_request_{lo}-{hi}.md'
         scope_note = (f'\n> 本任务书只覆盖全篇 #{lo}–#{hi} 段（连载续作部分；此前的段落已注释完毕，'
                       f'无需重复）。段号保持全篇编号，JSON 的 pi 字段直接使用这些编号。\n')
-    words = sum(len(re.findall(r"[A-Za-z']+", p['en'])) for p in scope)
-    lo_n, hi_n = max(5, round(words / 1000 * 5)), max(8, round(words / 1000 * 8))
-    head = INSTRUCTIONS.format(WORDS=words, LO=lo_n, HI=hi_n)
+    head = INSTRUCTIONS.format()
     lines = [head, scope_note, '', '---', '',
              '# 原文（# = 段落号，即 JSON occurrences 里可选 pi 字段的值，1 基）', '']
     for i, p in enumerate(scope, lo):
@@ -96,8 +94,7 @@ def main():
         lines.append(p['zh'])
         lines.append('')
     Path(outname).write_text('\n'.join(lines), encoding='utf-8')
-    print(f'已写出 {outname}：#{lo or 1}–#{hi or len(pairs)} 共 {len(scope)} 段，'
-          f'约 {words} 词，建议注释 {lo_n}-{hi_n} 条')
+    print(f'已写出 {outname}：#{lo or 1}–#{hi or len(pairs)} 共 {len(scope)} 段；按阅读需要选词，宁缺毋滥')
 
 if __name__ == '__main__':
     main()

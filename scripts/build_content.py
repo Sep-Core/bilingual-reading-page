@@ -4,8 +4,8 @@
 
 用法：
   1. 双语文档存段落对：SOURCE='docx'（交错段落）或 SOURCE='pairs'（pairs.json，
-     单语文档先自行翻译）；2. 术语注释二选一：GLOSSARY_JSON 填注释 agent 产出的
-     glossary.json（任务书由 make_glossary_request.py / make_combined_request.py 生成，
+     单语文档先自行翻译）；2. 术语注释二选一：GLOSSARY_JSON 填累积术语表
+     glossary.json（外部答卷保存为 glossary_reply.json，经 merger 合入）（任务书由 make_glossary_request.py / make_combined_request.py 生成，
      推荐），或留空用下方手写 GLOSSARY/ANNOTATIONS；3. `python build_content.py`
      —— 断言全部通过后写出 content.js；4. 把 assets/page_template.html 复制为 index.html
      并改标记处。
@@ -30,7 +30,7 @@ DOCX_PAIR_START = 4               # 第一组“源语言段落”的行下标�
 DOCX_PAIR_COUNT = 26              # 段落对数量（其后每行依次为译文段）
 PAIRS_JSON   = 'pairs.json'       # SOURCE='pairs' 时生效
 
-GLOSSARY_JSON = ''                # 注释 agent 产出的 glossary.json；留空则用下方手写表格
+GLOSSARY_JSON = ''                # 累积术语表 glossary.json（批次答卷先由 merger 合入）；留空用手写表格
 PAGES_JSON    = 'pages.json'      # 段→原书页码（make_page_map.py 生成；缺失则页面无页码标记）
 
 # 分句数不等的段落：把相邻句合并为同一段显示。joiner 自动取英文空格/中文空串。

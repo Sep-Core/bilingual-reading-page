@@ -106,7 +106,7 @@ Fix (implemented in `scripts/build_content.py`):
   `[` sits in the opener class, so the split still fires. ZH-side tokens are inert for `split_zh`
   (its rule has no lookahead), so `w()` is safe anywhere on the target side.
 - **Automated path**: when `GLOSSARY_JSON` is set, the resolver does the wrapping itself from
-  agent-authored `glossary.json` (see SKILL.md §4 for the contract) — single-pass combined regex,
+  accumulated `glossary.json` (see references/external-passes.md, relative to the skill root, for the contract) — single-pass combined regex,
   longest-match-first, per-side quotas consumed in paragraph order, `pi` pinning and `range`
   batch scoping (`_allowed_paras`), EN whole-word matching
   (`(?<![A-Za-z])…(?![A-Za-z])` — `gaze` must not hit `gazes`), and automatic literal
@@ -135,7 +135,7 @@ not loosen the assertion.
 - Card = `(tag, headword, Chinese explanation)`. Tag palette known by the template:
   俚语·口语 自造词 数学 气象·地理 历史 文学·宗教 品牌·器物 网球·棒球 术语 双关 罕见词
   农学 心理学 哲学 拉丁语 — unknown tags get a neutral color, so new categories are fine.
-- Explanation style: 2–3 句中文 —— 它本义是什么 / 典故或来源 / 作者为何用在这里。
+- Explanation style: follow the agreed language and reading need; explain meaning, origin or context where useful. No fixed length, density or repetition target.
   Note scan typos in the entry and reference the 译注 instead of silently correcting.
 
 ## 4. Page template contract
@@ -228,7 +228,8 @@ preference — prefer structure over rules:
 11. End installments at sentence boundaries. A sentence straddling a page break belongs whole
    to the earlier batch; cutting at the page line left two half-sentences dangling across two
    installments (the tail-scan audit is in §1).
-12. Prove the sync. After copying a script or template into the skill, run the skill's copy on
+12. Prove explicitly authorized skill updates. Do not copy project changes back automatically.
+   When maintaining this skill is requested, run the updated skill copy on
    the project's data and byte-compare the output; apply multi-point edits with an asserting
    patch script. Both rules come from the same incident class — a change reported as applied
    that was not (the skill's build script lacked a whole round of features; a "60-char preview"
@@ -251,32 +252,21 @@ preference — prefer structure over rules:
 
 ## 6. Browser verification quirks (embedded / automation browser)
 
-- `file:` URLs are not navigable — serve with `python -m http.server <port>`. The server dies
-  with its session — on long projects `curl` the port first and restart it if needed.
-- Smooth scrolling stalls locator-based clicks (e.g. Playwright): set
-  `document.documentElement.style.scrollBehavior='auto'` first (test-only; harmless to users).
-  But never test a feature with the thing it depends on switched off: the toggle's position
-  restore looked fine in a test that had disabled smooth scrolling, and glided visibly for the
-  user once it was on.
-- CSS `scroll-behavior: smooth` also turns a *programmatic* `scrollTo` into an animated glide —
-  wrap measured programmatic scrolls in a temporary `'auto'` (that is what `setMode` does).
-- When the pane is not being painted (occluded, or in the background while you work) the page
-  runs without frames: `requestAnimationFrame` never fires, timers are throttled (a 100 ms
-  `setTimeout` took ~380 ms), CSS transitions don't advance, `screenshot()` times out after
-  30 s, and programmatic scrolls may not apply. The template therefore uses no `rAF` at all —
-  the floating control steps with `setInterval`, and the hover card adds `show` synchronously
-  after a forced layout read. In that state verify at the DOM level (class, content, bounding
-  box), say that the visual check could not be taken, and don't retry the screenshot.
-- Programmatic scrolls fire no `scroll` events in synthetic paths: sync scroll-dependent state
-  explicitly after one (the floating control's `scrolled` class does).
-- The browser caches `content.js` across rebuilds: fetch it with
-  `fetch('content.js', {cache: 'reload'})` before judging a page stale, or the check verifies
-  the previous build.
-- The pointer-move API takes **device pixels**; `getBoundingClientRect()` gives **CSS pixels**.
-  Convert with `k = (tool-reported viewport width in device px) / innerWidth` — under display
-  scaling `devicePixelRatio` was 0.909 and the pointer landed one line below the term (an
-  earlier hover had "passed" only by luck). When a coordinate-driven check misbehaves, log the
-  `pointermove` client coordinates before anything else.
-- Move the pointer to a *different* position before hovering a target — no pointer movement,
-  no `pointerover`.
-- After reload the pointer stays where it was; events won't refire at identical coordinates.
+These are historical observations from particular tools and embedded browsers, not claims
+about every browser API. Follow the current host's tool documentation and permissions.
+
+- If the available tool cannot open `file:` URLs, use its supported preview or a permitted
+  local server. Reuse a working server instead of assuming it survived a previous session.
+- If smooth scrolling disrupts an unrelated locator interaction, a temporary test override
+  may help. Test position restoration separately with normal page settings; disabling smooth
+  scrolling globally can hide a broken restore implementation.
+- Background or occluded embedded views can throttle timers, animation and painting. If
+  screenshots fail for that reason, inspect DOM state and geometry where supported and state
+  which visual checks remain unverified; do not treat a structural check as a screenshot.
+- After a rebuild, verify the loaded `content.js` is current. Use a refresh or cache bypass
+  supported by the host rather than assuming a fetch updates an already-rendered page.
+- Prefer semantic locators. For coordinate-driven tools, check whether coordinates are CSS
+  pixels, device pixels or screen coordinates before converting DOM rectangles. Convert only
+  when required by the current tool; historical device-pixel behavior is not universal.
+- If hover events do not fire, move away and back or use the tool's hover action. After a
+  reload, a stationary pointer may not re-trigger the same event.
